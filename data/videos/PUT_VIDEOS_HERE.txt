@@ -1,0 +1,1 @@
+Copy supermarket_checkout_cam.mp4 and supermarket_sample2.mp4 here to re-run the computer vision step. The dashboard does not need them.

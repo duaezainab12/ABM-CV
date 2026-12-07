@@ -1,0 +1,46 @@
+{
+  "engine": "NetLogo (NetLogo 7.0.4)",
+  "cv_file": "outputs/cv/supermarket_checkout_cam/cv_output.json",
+  "demonstration": true,
+  "cv_duration_s": 299.0,
+  "validity_reasons": [
+    "service times measured: 6 (need at least 15)",
+    "waiting times measured: 2 (need at least 10)"
+  ],
+  "staff": 1,
+  "n_runs": 30,
+  "strategy": "fcfs",
+  "utilisation": 0.45585284280936433,
+  "warnings": [
+    "Not enough data to use this clip as a simulation input. service times measured: 6 (need at least 15); waiting times measured: 2 (need at least 10)."
+  ],
+  "cv": {
+    "mean_wait_s": 2.3333333333333286,
+    "mean_queue_len": 0.18283166109253066,
+    "max_queue_len": 2
+  },
+  "simulation": {
+    "mean_wait_s": 20.184171348094857,
+    "wait_ci": [
+      17.66451259850743,
+      22.703830097682285
+    ],
+    "mean_queue_len": 0.6355277777777779,
+    "queue_ci": [
+      0.5395269794479333,
+      0.7315285761076226
+    ],
+    "max_queue_len": 5.1,
+    "max_queue_ci": [
+      4.668641922772803,
+      5.531358077227196
+    ]
+  },
+  "gap": {
+    "wait_s": 17.85083801476153,
+    "wait_pct": 765.0359149183528,
+    "queue_len": 0.45269611668524723,
+    "max_queue_len": 3.0999999999999996
+  },
+  "note": "Report this gap honestly, even if it is large. Patience, interest and conversion are assumptions."
+}

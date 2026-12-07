@@ -1,0 +1,47 @@
+{
+  "engine": "NetLogo (NetLogo 7.0.4)",
+  "cv_file": "outputs/cv/supermarket_sample2/cv_output.json",
+  "demonstration": true,
+  "cv_duration_s": 299.0,
+  "validity_reasons": [
+    "service times measured: 6 (need at least 15)",
+    "waiting times measured: 1 (need at least 10)"
+  ],
+  "staff": 1,
+  "n_runs": 30,
+  "strategy": "fcfs",
+  "utilisation": 1.0030471943515422,
+  "warnings": [
+    "Not enough data to use this clip as a simulation input. service times measured: 6 (need at least 15); waiting times measured: 1 (need at least 10).",
+    "Utilisation = 1.0 (>= 1): the simulated queue grows without limit, results are not meaningful. Usually the clip is too short, or zones / staff count are wrong."
+  ],
+  "cv": {
+    "mean_wait_s": 1.5333333333333314,
+    "mean_queue_len": 0.1806020066889632,
+    "max_queue_len": 1
+  },
+  "simulation": {
+    "mean_wait_s": 101.04388827956592,
+    "wait_ci": [
+      94.98357398408098,
+      107.10420257505086
+    ],
+    "mean_queue_len": 5.618879629629629,
+    "queue_ci": [
+      5.209516029186479,
+      6.028243230072779
+    ],
+    "max_queue_len": 14.366666666666667,
+    "max_queue_ci": [
+      13.492416978630478,
+      15.240916354702856
+    ]
+  },
+  "gap": {
+    "wait_s": 99.51055494623259,
+    "wait_pct": 6489.8188008412635,
+    "queue_len": 5.4382776229406655,
+    "max_queue_len": 13.366666666666667
+  },
+  "note": "Report this gap honestly, even if it is large. Patience, interest and conversion are assumptions."
+}

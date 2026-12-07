@@ -1,0 +1,46 @@
+{
+  "source_cv_output": "outputs/cv/supermarket_checkout_cam/cv_output.json",
+  "calibration": {
+    "arrival_rate_per_min": 1.806020066889632,
+    "explore_mean_s": 2.1777777777777763,
+    "explore_sd_s": 1.2534397117975464,
+    "service_mean_s": 15.144444444444437,
+    "service_sd_s": 19.619600932249885,
+    "staff": 1,
+    "patience_mean_s": 180,
+    "patience_sd_s": 60,
+    "patience_min_s": 10,
+    "interest_min": 0.0,
+    "interest_max": 1.0,
+    "conversion_scale": 0.3,
+    "priority_wait_cap_s": 120,
+    "explore_min_s": 1,
+    "service_min_s": 10,
+    "sim_minutes": 60,
+    "utilisation": 0.45585284280936433
+  },
+  "measured_keys": [
+    "arrival_rate_per_min",
+    "explore_mean_s",
+    "explore_sd_s",
+    "service_mean_s",
+    "service_sd_s",
+    "staff"
+  ],
+  "assumed_keys": [
+    "patience_mean_s",
+    "patience_sd_s",
+    "patience_min_s",
+    "interest_min",
+    "interest_max",
+    "conversion_scale",
+    "priority_wait_cap_s",
+    "explore_min_s",
+    "service_min_s",
+    "sim_minutes"
+  ],
+  "fallbacks": [],
+  "notes": [
+    "Not enough data to use this clip as a simulation input. service times measured: 6 (need at least 15); waiting times measured: 2 (need at least 10)."
+  ]
+}

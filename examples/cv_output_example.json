@@ -1,0 +1,19 @@
+{
+  "_comment": "EXAMPLE INPUT FOR TESTING THE CV->ABM INTEGRATION ONLY. These numbers are NOT measured from any video and must never appear in the report as results.",
+  "duration_s": 600.0,
+  "fps": 25.0,
+  "staff": 2,
+  "n_tracks": 12,
+  "arrivals_per_min": [1, 2, 1, 1, 2, 1, 1, 1, 1, 1],
+  "arrival_rate_per_min": 1.2,
+  "arrival_rate_sd": 0.42,
+  "mean_wait_s": 40.0,
+  "sd_wait_s": 25.0,
+  "mean_service_s": 90.0,
+  "sd_service_s": 30.0,
+  "mean_explore_s": 20.0,
+  "sd_explore_s": 8.0,
+  "mean_queue_len": 0.8,
+  "max_queue_len": 5,
+  "warnings": []
+}

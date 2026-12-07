@@ -1,0 +1,10 @@
+ultralytics>=8.3.0
+opencv-python>=4.8
+numpy>=1.24
+
+pyyaml>=6.0
+scipy>=1.10
+lap>=0.5.12
+fastapi>=0.110
+uvicorn>=0.29
+opentelemetry-api==1.45.0

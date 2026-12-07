@@ -1,0 +1,16 @@
+arrival_rate_per_min=3.210702341137124
+explore_mean_s=4.077777777777783
+explore_sd_s=2.213259704263944
+service_mean_s=18.744444444444444
+service_sd_s=23.89541719583408
+staff=1
+patience_mean_s=180
+patience_sd_s=60
+patience_min_s=10
+interest_min=0.0
+interest_max=1.0
+conversion_scale=0.3
+priority_wait_cap_s=120
+explore_min_s=1
+service_min_s=10
+sim_minutes=60

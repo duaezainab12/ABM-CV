@@ -1,0 +1,70 @@
+# Zones for data/videos/supermarket_sample2.mp4 (the near checkout lane, pixel coordinates). Use: --config configs/zones_supermarket_sample2.yaml
+zones:
+  entrance:
+  - - 0
+    - 600
+  - - 380
+    - 600
+  - - 380
+    - 800
+  - - 0
+    - 800
+  queue:
+  - - 0
+    - 800
+  - - 380
+    - 800
+  - - 380
+    - 1080
+  - - 0
+    - 1080
+  counter:
+  - - 380
+    - 1000
+  - - 1150
+    - 1000
+  - - 1150
+    - 1080
+  - - 380
+    - 1080
+  entry_line:
+  - - 380
+    - 600
+  - - 380
+    - 1080
+validity:
+  min_clip_seconds: 90
+  min_service_samples: 15
+  min_wait_samples: 10
+cv:
+  model: models/yolo11n.pt
+  tracker: bytetrack.yaml
+  conf: 0.3
+  iou: 0.5
+  imgsz: 640
+  zone_confirm_frames: 5
+  min_track_seconds: 2.0
+  max_gap_seconds: 1.5
+  frame_stride: 1
+  save_video: true
+abm:
+  netlogo_home: ''
+  sim_minutes: 60
+  reps: 30
+  base_seed: 1
+  patience_mean_s: 180
+  patience_sd_s: 60
+  patience_min_s: 10
+  interest_min: 0.0
+  interest_max: 1.0
+  conversion_scale: 0.3
+  priority_wait_cap_s: 120
+  explore_min_s: 1
+  service_min_s: 10
+  staff_experiments:
+  - 2
+  - 3
+  strategies:
+  - fcfs
+  - availability
+  - priority

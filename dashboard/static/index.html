@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadRyze Vision | Dashboard</title>
+<style>
+:root{--ink:#1f2a37;--mut:#6b7280;--line:#e5e7eb;--bg:#f4f6f9;--navy:#1e3a5f;--teal:#0f9d8a;--amber:#d97706}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:18px 28px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.8;font-size:13px}
+main{max-width:1050px;margin:0 auto;padding:20px}
+.steps{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.steps span{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-size:13px}
+.steps b{color:var(--teal)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:17px}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.demo{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:8px;padding:9px 12px;margin-bottom:16px;font-size:13px}
+.row{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}@media(max-width:800px){.row{grid-template-columns:1fr}}
+video{width:100%;border-radius:8px;background:#000}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi small{color:var(--mut);display:block;font-size:12px}.kpi b{font-size:22px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12px}
+.tag{font-size:11px;border-radius:10px;padding:1px 8px;background:#d1fae5;color:#065f46}.tag.a{background:#fef3c7;color:#92400e}
+.ctl{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
+select,button{font:inherit;padding:4px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+svg text{font:12px "Segoe UI",Arial,sans-serif;fill:var(--mut)}
+.cmp{display:flex;gap:30px;margin-top:10px;flex-wrap:wrap}.cmp b{font-size:20px;display:block}.cmp small{color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
+</style></head><body>
+<header><h1>LeadRyze Vision</h1><p>Visual customer flow analysis and agent-based sales simulation</p></header>
+<main>
+<div class="steps"><span><b>1</b> Video</span><span><b>2</b> Computer vision (YOLO + tracking + zones)</span><span><b>3</b> Calibration</span><span><b>4</b> Agent-based simulation (NetLogo)</span></div>
+<div class="ctl">Video <select id="clip"></select></div>
+<div id="demo"></div>
+
+<section><h2>1. What the computer vision saw</h2><p class="sub" id="cvsub">Loading...</p>
+ <div class="row"><div><video id="vid" controls muted></video></div>
+  <div><div class="kpis" id="kpis"></div></div></div>
+ <h2 style="margin-top:16px;font-size:15px">People in the queue zone over time</h2><p class="sub">Click the chart to jump the video to that moment.</p>
+ <div id="qchart"></div></section>
+
+<section><h2>2. Settings handed to the simulation</h2><p class="sub">Measured from the video where possible; the rest are stated assumptions.</p><div id="cal"></div></section>
+
+<section><h2>3. Which assignment strategy is best?</h2><p class="sub">NetLogo model, 30 runs per bar, error bars are 95% confidence intervals.</p>
+ <div class="ctl"><span>Metric <select id="metric"></select></span><span>Sales reps <span id="reps"></span></span></div>
+ <div id="bars"></div><div id="cmp" class="cmp"></div></section>
+</main>
+<footer>Student project. Values marked "assumption" are not measured.</footer>
+
+<script>
+const $=id=>document.getElementById(id),f=(v,d=1)=>v==null?'n/a':(+v).toFixed(d);
+let CLIP='';const j=async u=>{u+=(u.includes('?')?'&':'?')+'clip='+CLIP;const r=await fetch(u);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()};
+const COL={fcfs:'#1e3a5f',availability:'#0f9d8a',priority:'#d97706'};
+const NAMES={fcfs:'First come first served',availability:'Availability',priority:'Priority'};
+const NICE={arrival_rate_per_min:'Arrivals per minute',explore_mean_s:'Time looking around (s)',service_mean_s:'Service time (s)',service_sd_s:'Service time spread (s)',staff:'Sales reps',patience_mean_s:'Customer patience (s)',conversion_scale:'Purchase probability scale',utilisation:'Staff utilisation (1 = fully busy)'};
+const SHOW=['arrival_rate_per_min','service_mean_s','service_sd_s','explore_mean_s','staff','patience_mean_s','conversion_scale','utilisation'];
+const kpi=(l,v,s)=>`<div class="kpi"><small>${l}</small><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+
+async function showCV(){
+ $('demo').innerHTML='';$('vid').src='/api/video?clip='+CLIP;
+ try{const d=await j('/api/cv'),fr=await j('/api/frames');
+  $('cvsub').textContent=`${d.clip}: ${f(d.duration_s,0)} s of video, ${d.staff} sales rep recorded`;
+  $('kpis').innerHTML=kpi('Customers',d.n_customers??d.n_tracks)+kpi('Arrivals / min',f(d.arrival_rate_per_min))+kpi('Mean wait (s)',f(d.mean_wait_s),d.n_wait_samples+' measured')+
+   kpi('Mean service (s)',f(d.mean_service_s),d.n_service_samples+' measured')+kpi('Mean queue',f(d.mean_queue_len,2),'max '+d.max_queue_len);
+  if(!d.valid_for_simulation)$('demo').innerHTML='<div class="demo"><b>Demonstration values.</b> This clip has little data ('+(d.validity_reasons||[]).join('; ')+'), so the simulation shows that the pipeline works but is not a reliable prediction.</div>';
+  queueChart(fr);
+ }catch(e){$('cvsub').textContent=e.message}
+}
+function queueChart(fr){
+ const W=1000,H=170,m=34,T=Math.max(...fr.t,1),Q=Math.max(2,...fr.queue),X=t=>m+t/T*(W-m-8),Y=q=>H-24-q/Q*(H-40);
+ const bin=2,pts=[];for(let t=0;t<=T;t+=bin){const k=fr.t.map((x,i)=>x>=t&&x<t+bin?fr.queue[i]:null).filter(v=>v!=null);if(k.length)pts.push([t,k.reduce((a,b)=>a+b)/k.length])}
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" id="qsvg" style="cursor:pointer">`;
+ for(let i=0;i<=Q;i++)s+=`<line x1="${m}" x2="${W-8}" y1="${Y(i)}" y2="${Y(i)}" stroke="#eee"/><text x="${m-6}" y="${Y(i)+4}" text-anchor="end">${i}</text>`;
+ const st=Math.max(10,Math.ceil(T/6/10)*10);for(let t=0;t<=T;t+=st)s+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${t}s</text>`;
+ s+=`<polyline fill="none" stroke="#0f9d8a" stroke-width="2.5" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/><line id="cur" x1="${m}" x2="${m}" y1="10" y2="${H-24}" stroke="#d97706" stroke-width="2"/></svg>`;
+ $('qchart').innerHTML=s;const v=$('vid');
+ $('qsvg').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;v.currentTime=Math.max(0,Math.min(T,(x-m)/(W-m-8)*T))};
+ v.ontimeupdate=()=>{const x=X(v.currentTime);$('cur').setAttribute('x1',x);$('cur').setAttribute('x2',x)};
+}
+async function showCal(){
+ try{const c=await j('/api/calibration'),k=c.calibration;
+  $('cal').innerHTML='<table><tr><th>Setting</th><th>Value</th><th>Source</th></tr>'+SHOW.map(n=>`<tr><td>${NICE[n]}</td><td>${f(k[n],n=='utilisation'||n=='conversion_scale'?2:1)}</td><td>${c.measured_keys.includes(n)?'<span class="tag">measured by CV</span>':n=='utilisation'?'<span class="tag">calculated</span>':'<span class="tag a">assumption</span>'}</td></tr>`).join('')+'</table>';
+ }catch(e){$('cal').textContent=e.message}
+}
+const METRICS={avg_wait_s:['Average waiting time (s)',1],abandon_rate:['Customers who left (share)',2],throughput_per_hr:['Customers served per hour',0],avg_queue_len:['Average queue length',1],conversion_rate:['Purchase rate',2]};
+let EX=[],REPS=null;
+async function showSim(){
+ $('cmp').innerHTML='';
+ try{EX=await j('/api/experiments');
+  const reps=[...new Set(EX.map(r=>r.reps))].sort();REPS=reps[0];
+  $('metric').innerHTML=Object.entries(METRICS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+  $('metric').onchange=draw;
+  $('reps').innerHTML=reps.map(r=>`<button data-r="${r}" class="${r==REPS?'on':''}">${r}</button>`).join(' ');
+  $('reps').onclick=e=>{if(e.target.dataset.r){REPS=e.target.dataset.r;[...$('reps').children].forEach(b=>b.classList.toggle('on',b.dataset.r==REPS));draw()}};
+  draw();
+ }catch(e){$('bars').textContent=e.message}
+ try{const v=await j('/api/validation');$('cmp').innerHTML=`<div><small>Check: queue length in the video</small><b>${f(v.cv.mean_queue_len,1)}</b></div><div><small>Check: queue length in the simulation (same staff)</small><b>${f(v.simulation.mean_queue_len,1)}</b></div>`}catch(e){}
+}
+function draw(){
+ const m=$('metric').value,rows=EX.filter(r=>r.reps==REPS),W=700,H=240,L=50,B=36,bw=110,gap=(W-L-3*bw)/4;
+ const mx=Math.max(...rows.map(r=>r[m+'_ci_hi']))*1.15||1,d=METRICS[m][1];
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:700px">`;
+ for(let i=0;i<=4;i++){const y=H-B-i/4*(H-B-14);s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+4}" text-anchor="end">${f(mx*i/4,d)}</text>`}
+ rows.forEach((r,i)=>{const x=L+gap+i*(bw+gap),v=r[m+'_mean'],y=H-B-v/mx*(H-B-14),lo=H-B-r[m+'_ci_lo']/mx*(H-B-14),hi=H-B-r[m+'_ci_hi']/mx*(H-B-14);
+  s+=`<rect x="${x}" y="${y}" width="${bw}" height="${H-B-y}" rx="4" fill="${COL[r.strategy]}"><title>${NAMES[r.strategy]}: ${f(v,d+1)}</title></rect><line x1="${x+bw/2}" x2="${x+bw/2}" y1="${lo}" y2="${hi}" stroke="#111" stroke-width="1.5"/>`+
+  `<text x="${x+bw/2}" y="${hi-6}" text-anchor="middle" style="fill:#111;font-weight:600">${f(v,d)}</text><text x="${x+bw/2}" y="${H-14}" text-anchor="middle">${NAMES[r.strategy]}</text>`});
+ $('bars').innerHTML=s+'</svg>';
+}
+(async()=>{const cl=await (await fetch('/api/clips')).json();CLIP=cl[0]||'';
+ $('clip').innerHTML=cl.map(c=>`<option>${c}</option>`).join('');
+ $('clip').onchange=()=>{CLIP=$('clip').value;showCV();showCal();showSim()};
+ showCV();showCal();showSim()})();
+</script></body></html>

@@ -1,0 +1,44 @@
+# LeadRyze Vision configuration (single source of truth for CV and ABM settings)
+# Zones are polygons in PIXEL coordinates [[x, y], ...]; draw them with cv/draw_zones.py
+# Zones for data/videos/supermarket_checkout_cam.mp4 (one checkout lane, pixel coordinates)
+zones:
+  entrance: [[0,320],[640,320],[640,360],[0,360]]
+  queue: [[220,215],[460,215],[460,320],[220,320]]
+  counter: [[330,110],[440,110],[440,215],[330,215]]
+  entry_line: [[220,320],[460,320]]
+
+validity:                    # when a clip has enough data to be used as a simulation input
+  min_clip_seconds: 90       # length of the clip
+  min_service_samples: 15    # people whose service time was measured
+  min_wait_samples: 10       # people whose waiting time (queue to counter) was measured
+
+cv:
+  model: models/yolo11n.pt   # pretrained YOLO11n, class "person" only, no training
+  tracker: bytetrack.yaml
+  conf: 0.30
+  iou: 0.50
+  imgsz: 640
+  zone_confirm_frames: 5     # a zone change counts only after this many frames in a row
+  min_track_seconds: 2.0     # tracks shorter than this are dropped as false detections
+  max_gap_seconds: 1.5       # gap inside a zone that still counts as the same stay
+  frame_stride: 1            # process every Nth frame (raise to go faster)
+  save_video: true
+
+abm:
+  netlogo_home: ""           # e.g. C:\Program Files\NetLogo 7.0.4 (auto-detected if empty)
+  sim_minutes: 60            # 1 tick = 1 second, 3600 ticks per run, empty shop at start
+  reps: 30                   # runs per setting
+  base_seed: 1               # seeds 1..30
+  # ---- SIMULATED assumptions (NOT measured from video) ----
+  patience_mean_s: 180       # normal, min 10 s
+  patience_sd_s: 60
+  patience_min_s: 10
+  interest_min: 0.0          # uniform 0..1
+  interest_max: 1.0
+  conversion_scale: 0.30     # P(convert) = min(1, scale * (0.5 + interest))
+  priority_wait_cap_s: 120   # priority strategy: customers waiting longer than this go first
+  # ---- CV-calibrated distributions: floors applied after sampling ----
+  explore_min_s: 1
+  service_min_s: 10
+  staff_experiments: [2, 3]
+  strategies: [fcfs, availability, priority]
