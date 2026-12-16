@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><base href="/mall/"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mall Dataset test</title>
+<meta name="claude:search" content="Dashboard for a side experiment that runs a YOLO11n and ByteTrack people-detection pipeline on the public Mall crowd-counting dataset. It has a frame explorer with detection boxes and hand-labelled heads, a per-frame count chart against ground truth, MAE and RMSE cards, recall by distance, heatmaps, error by crowd size and a 640 vs 1280 pixel comparison. Light dashboard with a navy header and white cards.">
+<style>
+:root{color-scheme:light;--ink:#191919;--mut:#5f6368;--line:#e6e6e6;--bg:#f5f6f8;--card:#fff;--navy:#1b2f4e;--s1:#257de0;--s2:#f47230;--s3:#00b894;--gt:#f2a600;--miss:#e5484d;--warn:#fff4dc;--warnb:#f2a600}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:56px}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:20px max(16px,4vw)}
+header h1{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.1}
+header p{margin:6px 0 0;opacity:.85;font-size:14px;max-width:820px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:6px max(16px,4vw);display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--mut);text-decoration:none;padding:6px 0}nav a:hover{color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:20px 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px clamp(14px,2vw,22px);margin-bottom:18px}
+h2{margin:0 0 2px;font-size:19px}h3{margin:14px 0 6px;font-size:15px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.note{background:var(--warn);border:1px solid var(--warnb);border-radius:8px;padding:9px 12px;margin:0 0 14px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+.kpi small{color:var(--mut);display:block;font-size:13px}.kpi b{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi.gt{border-color:var(--gt)}.kpi.m1{border-color:var(--s3)}.kpi.m2{border-color:var(--s1)}
+.find{font-size:clamp(18px,2.2vw,24px);font-weight:650;line-height:1.25;margin:0 0 14px;max-width:900px}
+.ex{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.ex{grid-template-columns:1fr}}
+.stage{position:relative;width:100%;aspect-ratio:640/480;background:#000;border-radius:8px;overflow:hidden}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button,select{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+input[type=range]{width:100%;height:32px;accent-color:var(--navy)}
+input[type=number]{font:inherit;font-size:16px;width:90px;min-height:40px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px}
+label.ck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);min-height:40px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.stat span{color:var(--mut)}.stat b{font-variant-numeric:tabular-nums;text-align:right}
+.legend{display:flex;gap:6px 16px;font-size:13px;color:var(--mut);flex-wrap:wrap;margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend i.dot{border-radius:50%}
+svg text{font:12px "Segoe UI",system-ui,Arial,sans-serif;fill:var(--mut)}
+#chart{width:100%;height:230px;display:block;cursor:crosshair}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.br .lab{color:var(--mut)}
+.trk{display:grid;gap:3px}
+.bar{height:18px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;color:#fff;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.a{background:var(--s3)}.bar.b{background:var(--s1)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.hm canvas{width:100%;aspect-ratio:640/480;border-radius:6px;display:block}
+.hm p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+video.clip{width:100%;max-width:800px;border-radius:8px;background:#000;display:block}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.say{border-left:4px solid var(--navy);background:#f0f4fa;padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:4px 16px 28px}
+#load{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header>
+<h1>Mall Dataset test: our CV pipeline in a dense crowd</h1>
+<p>LeadRyze Vision side experiment. The same pretrained YOLO11n and ByteTrack settings as our checkout pipeline, with no training, run on all 2,000 frames of the public Mall Dataset, where every person's head was labelled by hand.</p>
+</header>
+<nav><a href="#overview">Overview</a><a href="#explore">Frame explorer</a><a href="#where">Where it misses</a><a href="#crowd">Crowd size</a><a href="#compare">640 vs 1280</a><a href="#video">Pipeline video</a><a href="#notes">Notes</a></nav>
+<main>
+<p id="load">Loading results…</p>
+
+<section id="overview">
+<h2>Overview</h2>
+<p class="sub">Mall Dataset (Loy et al., ICCV 2013): 640×480 frames, under 2 frames per second, high-angle camera over a shopping-mall walkway.</p>
+<p class="find" id="finding"></p>
+<div class="kpis" id="kpis"></div>
+<p class="note" style="margin:14px 0 0">This is a separate test, not part of the checkout results. A mall walkway has no queue or counter, so zones and waiting times are not measured here. Only people counts and detection quality are compared with the hand labels.</p>
+</section>
+
+<section id="explore">
+<h2>Frame explorer</h2>
+<p class="sub">Move through the 2,000 frames. Boxes are YOLO11n detections with their ByteTrack ID. Dots are hand-labelled heads: green when a box found that person, red when the model missed them.</p>
+<div class="ex">
+<div>
+<div class="stage"><video id="vid" muted playsinline preload="auto"></video><canvas id="ov" width="640" height="480"></canvas></div>
+<p class="sub" id="vload" style="margin:6px 0 0">Loading the 2,000 frames (20 MB)…</p>
+<input type="range" id="fr" min="1" max="2000" value="500" aria-label="Frame">
+<div class="ctl">
+<button id="prev" aria-label="Previous frame">◀</button><button id="play">Play</button><button id="next" aria-label="Next frame">▶</button>
+<input type="number" id="fnum" min="1" max="2000" value="500" aria-label="Go to frame">
+<span style="flex:1"></span>
+<button id="m640" class="on">640 px (ours)</button><button id="m1280">1280 px</button>
+</div>
+<div class="ctl"><label class="ck"><input type="checkbox" id="sb" checked> Boxes</label><label class="ck"><input type="checkbox" id="sh" checked> Heads</label><label class="ck"><input type="checkbox" id="si"> Track IDs</label></div>
+</div>
+<div>
+<h3 id="ftitle">Frame 500</h3>
+<div class="stat" id="fstat"></div>
+<div class="legend" style="margin-top:12px"><span><i style="background:#3be07f"></i>YOLO box</span><span><i class="dot" style="background:#22c55e"></i>found head</span><span><i class="dot" style="background:var(--miss)"></i>missed head</span></div>
+<p class="sub" style="margin-top:10px">Tip: click anywhere on the chart below to jump to that frame. The busiest frame is a good one to show.</p>
+<div class="ctl"><button id="busy">Busiest frame</button><button id="quiet">Quietest frame</button><button id="best">Smallest error</button></div>
+</div>
+</div>
+<h3>People per frame: hand labels vs the model</h3>
+<div class="legend"><span><i style="background:var(--gt)"></i>Hand-labelled (truth)</span><span><i style="background:var(--s1)"></i>YOLO11n 1280 px</span><span><i style="background:var(--s3)"></i>YOLO11n 640 px (ours)</span></div>
+<svg id="chart" role="img" aria-label="People per frame, ground truth and both model settings"></svg>
+</section>
+
+<section id="where">
+<h2>Where it misses: far away people</h2>
+<p class="sub">Share of hand-labelled people that a box found (recall), split by how high they appear in the picture. The top of the picture is the far end of the walkway, where people are only a few pixels tall.</p>
+<div class="grid2">
+<div><div class="bars" id="rband"></div><div class="legend" style="margin-top:8px"><span><i style="background:var(--s3)"></i>640 px (ours)</span><span><i style="background:var(--s1)"></i>1280 px</span></div><p class="sub" id="rnote" style="margin-top:8px"></p></div>
+<div class="grid3" style="grid-template-columns:1fr">
+<div class="hm"><canvas id="h0" width="640" height="480"></canvas></div>
+</div>
+</div>
+<h3>Heatmaps over all 2,000 frames</h3>
+<p class="sub">Where people are, summed over every frame. All three use the same colour scale, so empty areas in the model maps are people it never found.</p>
+<div class="grid3">
+<div class="hm"><canvas id="hg" width="640" height="480"></canvas><p>Hand-labelled heads (truth)</p></div>
+<div class="hm"><canvas id="h6" width="640" height="480"></canvas><p>YOLO11n 640 px (ours)</p></div>
+<div class="hm"><canvas id="h12" width="640" height="480"></canvas><p>YOLO11n 1280 px</p></div>
+</div>
+</section>
+
+<section id="crowd">
+<h2>The error grows with the crowd</h2>
+<p class="sub">Average counting error (MAE, people per frame), with frames grouped by how many people were really there.</p>
+<div class="bars" id="cbars"></div>
+<div class="legend" style="margin-top:8px"><span><i style="background:var(--s3)"></i>640 px (ours)</span><span><i style="background:var(--s1)"></i>1280 px</span></div>
+</section>
+
+<section id="compare">
+<h2>640 vs 1280 px input</h2>
+<p class="sub">Same model, same settings; only the image size YOLO works on changes. A bigger image makes small people easier to see, but it is about 2.5× slower on a CPU.</p>
+<div class="scroll"><table id="ctab"></table></div>
+</section>
+
+<section id="video">
+<h2>Pipeline output video</h2>
+<p class="sub">Frames 1 to 120 rendered by our pipeline (640 px), played at 4 frames per second, so about 2× real speed. Green boxes with IDs are YOLO11n + ByteTrack, yellow dots are the hand labels.</p>
+<video class="clip" src="clip.mp4" controls muted playsinline preload="metadata"></video>
+</section>
+
+<section id="notes">
+<h2>How to read this, honestly</h2>
+<ul>
+<li><b>No training.</b> The model is the pretrained YOLO11n (person class only), with confidence 0.30 and IoU 0.50, exactly as in our checkout pipeline.</li>
+<li><b>Undercount, not false alarms.</b> When the model draws a box, it is almost always a real person (high precision). The error comes from the people it never sees: far away, tiny, or hidden behind others.</li>
+<li><b>Track IDs are not visitor counts here.</b> <span id="tids"></span> The footage is under 2 frames per second, so people move far between frames and the tracker often starts a new ID. Our checkout videos run at 15 to 25 frames per second, where tracking holds much better.</li>
+<li><b>A "found" head</b> means the head point lies inside a YOLO box, each box matched to at most one head.</li>
+<li><b>What would fix it:</b> a bigger input (shown here), a larger YOLO model, or a crowd-counting model that predicts a density map instead of boxes.</li>
+</ul>
+<h3>What to say</h3>
+<p class="say" id="say"></p>
+</section>
+</main>
+<footer>Data: Mall Dataset, C. C. Loy et al., research use only. Results produced by the LeadRyze Vision pipeline (YOLO11n + ByteTrack), all numbers computed from the real run.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const f1=x=>x.toFixed(1),pct=x=>Math.round(x*100)+'%';
+let S,F,cur=500,model='640',timer=null;
+const vid=$('vid'),ov=$('ov'),cx=ov.getContext('2d');
+
+function matchHeads(hs,bs){
+  const used=new Set(),hit=new Array(hs.length).fill(false);
+  const sb=[...bs].sort((a,b)=>(a[2]-a[0])*(a[3]-a[1])-(b[2]-b[0])*(b[3]-b[1]));
+  for(const [x1,y1,x2,y2] of sb){
+    const cxp=(x1+x2)/2,cyp=y1+0.15*(y2-y1);let best=-1,bd=1e9;
+    hs.forEach(([hx,hy],j)=>{if(used.has(j)||hx<x1||hx>x2||hy<y1||hy>y2)return;const d=(hx-cxp)**2+(hy-cyp)**2;if(d<bd){bd=d;best=j}});
+    if(best>=0){used.add(best);hit[best]=true}
+  }
+  return hit;
+}
+function draw(){
+  cx.clearRect(0,0,640,480);
+  if(!F)return;
+  const hs=F.heads[cur-1],bs=F['b'+model][cur-1],hit=matchHeads(hs,bs);
+  if($('sb').checked){
+    cx.lineWidth=2;cx.strokeStyle='#3be07f';cx.font='bold 11px Segoe UI,Arial';
+    for(const [x1,y1,x2,y2,id] of bs){cx.strokeRect(x1,y1,x2-x1,y2-y1);
+      if($('si').checked){const t='#'+id,w=cx.measureText(t).width+6;cx.fillStyle='#3be07f';cx.fillRect(x1,y1-14,w,14);cx.fillStyle='#0b0e12';cx.fillText(t,x1+3,y1-3)}}
+  }
+  if($('sh').checked){
+    hs.forEach(([x,y],j)=>{cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=hit[j]?'#22c55e':'#e5484d';cx.fill();cx.lineWidth=1.5;cx.strokeStyle='#fff';cx.stroke()});
+  }
+  const g=hs.length,n=bs.length,found=hit.filter(Boolean).length;
+  $('ftitle').textContent='Frame '+cur+' of 2,000';
+  const rows=[['Real people (hand labels)',g],['Boxes from YOLO ('+model+' px)',n],['Counting error',(n-g>0?'+':'')+(n-g)],['People found',found+' ('+pct(found/g)+')'],['People missed',g-found],['Boxes with no labelled head',n-found]];
+  $('fstat').innerHTML=rows.map(r=>'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
+  drawCursor();
+}
+function go(f){
+  cur=Math.max(1,Math.min(2000,f|0));$('fr').value=cur;$('fnum').value=cur;
+  const t=(cur-1)/2+0.25;
+  if(vid.readyState>=1&&Math.abs(vid.currentTime-t)>0.01)vid.currentTime=t;else draw();
+}
+vid.addEventListener('seeked',draw);
+(async()=>{try{const r=await fetch('frames.mp4'),tot=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('vload').textContent='Loading the 2,000 frames: '+(got/1048576).toFixed(1)+(tot?' of '+(tot/1048576).toFixed(1):'')+' MB'}
+  vid.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));$('vload').remove()}catch(e){$('vload').textContent='Could not load the frames: '+e.message}})();
+vid.addEventListener('loadeddata',()=>go(cur));
+if(vid.readyState>=1)go(cur);
+$('fr').addEventListener('input',e=>go(+e.target.value));
+$('fnum').addEventListener('change',e=>go(+e.target.value));
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';return}
+  $('play').textContent='Pause';timer=setInterval(()=>{if(cur>=2000){go(1)}else go(cur+1)},350)};
+const setM=m=>{model=m;$('m640').classList.toggle('on',m==='640');$('m1280').classList.toggle('on',m==='1280');draw()};
+$('m640').onclick=()=>setM('640');$('m1280').onclick=()=>setM('1280');
+['sb','sh','si'].forEach(i=>$(i).addEventListener('change',draw));
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;if(e.key==='ArrowRight'){go(cur+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault()}});
+
+/* chart */
+const svg=$('chart');let X=null;
+function drawChart(){
+  if(!S)return;const W=svg.clientWidth,H=230,L=34,R=8,T=8,B=24;
+  const xs=i=>L+(W-L-R)*i/1999,ys=v=>T+(H-T-B)*(1-v/60);
+  X={xs,L,R,W};
+  const line=(a,c,w)=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" points="'+a.map((v,i)=>xs(i).toFixed(1)+','+ys(v).toFixed(1)).join(' ')+'"/>';
+  let g='';for(const v of [0,20,40,60])g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="#e6e6e6"/><text x="'+(L-6)+'" y="'+(ys(v)+4)+'" text-anchor="end">'+v+'</text>';
+  for(const f of [1,500,1000,1500,2000])g+='<text x="'+xs(f-1)+'" y="'+(H-6)+'" text-anchor="'+(f===1?'start':f===2000?'end':'middle')+'">'+f+'</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.innerHTML=g+line(S.gt,'#f2a600',1.2)+line(S.c1280,'#257de0',.9)+line(S.c640,'#00b894',.9)+'<line id="cur" y1="'+T+'" y2="'+(H-B)+'" stroke="#1b2f4e" stroke-width="2"/>';
+  drawCursor();
+}
+function drawCursor(){const c=$('cur');if(c&&X){const x=X.xs(cur-1);c.setAttribute('x1',x);c.setAttribute('x2',x)}}
+svg.addEventListener('click',e=>{if(!X)return;const r=svg.getBoundingClientRect();go(Math.round((e.clientX-r.left-X.L)/(X.W-X.L-X.R)*1999)+1)});
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+
+/* heatmaps */
+const bg=new Image();bg.src='bg.jpg';
+function heat(id,grid,color,mx){
+  const c=$(id),x=c.getContext('2d');x.drawImage(bg,0,0,640,480);x.fillStyle='rgba(11,14,18,0.62)';x.fillRect(0,0,640,480);
+  const o=document.createElement('canvas');o.width=32;o.height=24;const ox=o.getContext('2d'),im=ox.createImageData(32,24),[r,g,b]=color;
+  grid.forEach((row,yi)=>row.forEach((v,xi)=>{const k=(yi*32+xi)*4;im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=v?Math.round(255*Math.min(1,1.35*Math.sqrt(v/mx))):0}));
+  ox.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(o,0,0,640,480);
+}
+function bandPic(){
+  const c=$('h0'),x=c.getContext('2d');x.drawImage(bg,0,0,640,480);x.font='bold 18px Segoe UI,Arial';
+  S.bands.slice(0,-1).forEach((y,i)=>{x.fillStyle=i%2?'rgba(27,47,78,0.25)':'rgba(27,47,78,0.45)';x.fillRect(0,y,640,80);x.fillStyle='#fff';x.fillText('Band '+(i+1)+(i===0?' (far)':i===5?' (near)':''),10,y+26)});
+}
+
+fetch('data/summary.json').then(r=>r.json()).then(s=>{
+  S=s;const m6=s.metrics['640'],m12=s.metrics['1280'],a=s.match['640'],b=s.match['1280'];
+  $('load').remove();
+  $('finding').textContent='In a crowd of about '+Math.round(m6.mean_gt)+' people, our pipeline finds about '+Math.round(m6.mean_pred)+': it undercounts by '+f1(m6.MAE)+' people per frame, because it misses far away and overlapping people.';
+  const k=[['gt','Real people per frame (avg)',f1(m6.mean_gt)],['m1','Found per frame, 640 px (ours)',f1(m6.mean_pred)],['m1','MAE, 640 px',f1(m6.MAE)],['m1','RMSE, 640 px',f1(m6.RMSE)],['m2','Found per frame, 1280 px',f1(m12.mean_pred)],['m2','MAE, 1280 px',f1(m12.MAE)],['','Boxes that are real people (640)',pct(a.precision)],['','Frames tested',s.frames.toLocaleString()]];
+  $('kpis').innerHTML=k.map(x=>'<div class="kpi '+x[0]+'"><small>'+x[1]+'</small><b>'+x[2]+'</b></div>').join('');
+  const lab=['Band 1 (far)','Band 2','Band 3','Band 4','Band 5','Band 6 (near)'];
+  $('rband').innerHTML=lab.map((l,i)=>'<div class="br"><div class="lab">'+l+'<br><small>'+s.match['640'].heads_by_band[i].toLocaleString()+' heads</small></div><div class="trk"><div class="bar a" style="width:'+Math.max(8,a.recall_by_band[i]*100)+'%">'+pct(a.recall_by_band[i])+'</div><div class="bar b" style="width:'+Math.max(8,b.recall_by_band[i]*100)+'%">'+pct(b.recall_by_band[i])+'</div></div></div>').join('');
+  $('rnote').textContent='Overall the 640 px model finds '+pct(a.recall)+' of all labelled people and 1280 px finds '+pct(b.recall)+'. In band 6 many people are cut off by the bottom edge, so only a head is visible.';
+  const mx=Math.max(...s.crowd.map(c=>c.mae640));
+  $('cbars').innerHTML=s.crowd.map(c=>'<div class="br"><div class="lab">'+c.lo+' to '+c.hi+' people<br><small>'+c.n+' frames</small></div><div class="trk"><div class="bar a" style="width:'+(c.mae640/mx*100)+'%">'+f1(c.mae640)+'</div><div class="bar b" style="width:'+(c.mae1280/mx*100)+'%">'+f1(c.mae1280)+'</div></div></div>').join('');
+  const i6=s.info['640'],i12=s.info['1280'];
+  const rows=[['Average people found per frame',f1(m6.mean_pred),f1(m12.mean_pred)],['MAE (people per frame)',f1(m6.MAE),f1(m12.MAE)],['RMSE',f1(m6.RMSE),f1(m12.RMSE)],['Bias (negative = undercount)',f1(m6.mean_error_bias),f1(m12.mean_error_bias)],['Average % error',f1(m6.MAPE_pct)+'%',f1(m12.MAPE_pct)+'%'],['Correlation with truth (r)',m6.corr_r.toFixed(2),m12.corr_r.toFixed(2)],['Labelled people found (recall)',pct(a.recall),pct(b.recall)],['Boxes that are real people (precision)',pct(a.precision),pct(b.precision)],['Speed on a 4-core CPU',f1(i6.fps)+' frames/s',f1(i12.fps)+' frames/s'],['ByteTrack IDs created',i6.unique_track_ids.toLocaleString(),i12.unique_track_ids.toLocaleString()]];
+  $('ctab').innerHTML='<thead><tr><th>Measure</th><th style="text-align:right">640 px (ours)</th><th style="text-align:right">1280 px</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>').join('')+'</tbody>';
+  $('tids').textContent='ByteTrack created '+i6.unique_track_ids.toLocaleString()+' IDs at 640 px over 2,000 frames.';
+  $('say').textContent='"As an extra test, we ran our same pipeline, with no changes and no training, on the public Mall Dataset, where every person is labelled by hand. There are about '+Math.round(m6.mean_gt)+' people per frame, but YOLO11n at our normal setting finds about '+Math.round(m6.mean_pred)+', so the average error is about '+Math.round(m6.MAE)+' people per frame; with a bigger input image it drops to about '+Math.round(m12.MAE)+'. When it draws a box it is right '+pct(a.precision)+' of the time, so the problem is people it never sees, mostly far away. Our pipeline fits a checkout with a few close, clearly visible people; a dense crowd would need a crowd-counting model."';
+  const arg=(f)=>s.gt.reduce((bi,v,i)=>f(i,bi)?i:bi,0);
+  $('busy').onclick=()=>go(arg((i,b)=>s.gt[i]>s.gt[b])+1);
+  $('quiet').onclick=()=>go(arg((i,b)=>s.gt[i]<s.gt[b])+1);
+  $('best').onclick=()=>{const c=model==='640'?s.c640:s.c1280;go(arg((i,b)=>Math.abs(c[i]-s.gt[i])<Math.abs(c[b]-s.gt[b]))+1)};
+  drawChart();
+  const doHeat=()=>{let mx=0;s.heat.gt.forEach(r=>r.forEach(v=>mx=Math.max(mx,v)));heat('hg',s.heat.gt,[242,166,0],mx);heat('h6',s.heat['640'],[0,184,148],mx);heat('h12',s.heat['1280'],[37,125,224],mx);bandPic()};
+  bg.complete?doHeat():bg.onload=doHeat;
+  return fetch('data/frames.json');
+}).then(r=>r.json()).then(f=>{F=f;draw()}).catch(e=>{const l=$('load');if(l)l.textContent='Could not load the results: '+e.message});
+}
+</script>
+</body></html>
