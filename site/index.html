@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
 .muted{color:var(--mut)}
 </style></head><body>
 <header><h1>LeadRyze Vision</h1><p>Visual customer flow analysis (YOLO11n + ByteTrack) and agent-based sales simulation (NetLogo)</p></header>
-<nav><a href="#cv">1 Computer vision</a><a href="#cal">2 Calibration</a><a href="#exp">3 What-if experiments</a><a href="#model">4 NetLogo model</a><a href="#live">5 Try it</a><span class="sp"></span>Video <select id="clip"></select></nav>
+<nav><a href="#cv">1 Computer vision</a><a href="#cal">2 Calibration</a><a href="#exp">3 What-if experiments</a><a href="#model">4 NetLogo model</a><span class="sp"></span>Video <select id="clip"></select></nav>
 <main>
 <div id="demo"></div>
 
@@ -81,14 +81,6 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
  <div class="ctl"><button id="nbatch" class="on">Run 30 times</button><a id="ndl" href="/api/model" download="vision_model.nlogo">Download vision_model.nlogo (open it in NetLogo 7)</a></div>
  <div id="nbout"></div>
 </section>
-
-<section id="live"><h2>5. Try your own scenario (server)</h2>
- <p class="sub">Runs the Python mirror of the NetLogo model on the server (10 runs, 60 min each). Calibrated from the pooled video data.</p>
- <div class="ctl"><span>Sales reps <input type="range" id="lr" min="1" max="5" value="2"> <b id="lrv">2</b></span>
- <span>Demand <input type="range" id="ld" min="0.5" max="3" step="0.25" value="1"> <b id="ldv">x1</b></span>
- <span>Patience (s) <input type="range" id="lp" min="30" max="600" step="10" value="180"> <b id="lpv">180</b></span>
- <span>Strategy <select id="ls"><option value="fcfs">FCFS</option><option value="availability">Availability</option><option value="priority">Priority</option></select></span><button id="lgo" class="on">Run</button></div>
- <div class="kpis" id="lout"><span class="muted">Press Run.</span></div></section>
 
 </main>
 <footer>LeadRyze Vision &middot; recorded public footage, anonymous IDs, no face recognition &middot; lead score = 100 &times; interest (a rule, not machine learning) &middot; values marked "assumption" are not measured</footer>
@@ -161,13 +153,6 @@ function draw(){
  const t=TS.filter(r=>r.demand==DEM&&(r.metric==m));
  $('tests').innerHTML=t.length?'<table><tr><th>Reps</th><th>Strategy</th><th class="n">FCFS mean</th><th class="n">Difference vs FCFS</th><th class="n">p-value</th><th>Significant (5%)</th></tr>'+t.map(r=>`<tr><td>${r.reps}</td><td>${NAMES[r.strategy]}</td><td class="n">${f(r.fcfs_mean,d+1)}</td><td class="n">${r.mean_diff>0?'+':''}${f(r.mean_diff,d+1)}</td><td class="n">${f(r.p_value,3)}</td><td>${r.significant_5pct?'<span class="ok">yes</span>':'<span class="muted">no</span>'}</td></tr>`).join('')+'</table>':'<p class="sub">No test for this metric (tests are run for waiting time, abandonment, purchase rate and workload imbalance).</p>';
 }
-async function live(){
- $('lout').innerHTML='<span class="muted">Running...</span>';
- try{const q=`/api/simulate?reps=${$('lr').value}&demand=${$('ld').value}&patience=${$('lp').value}&strategy=${$('ls').value}`,r=await api(q,false);
-  $('lout').innerHTML=kpi('Average wait (s)',f(r.avg_wait_s.mean),'SD '+f(r.avg_wait_s.sd))+kpi('Customers who left',pct(r.abandon_rate.mean))+kpi('Served per hour',f(r.throughput_per_hr.mean,0))+kpi('Average queue',f(r.avg_queue_len.mean,2))+kpi('Utilisation',pct(r.utilisation.mean))+kpi('Workload imbalance',f(r.workload_sd.mean,3))+`<p class="sub" style="grid-column:1/-1;margin:0">${r.engine}, ${r.runs} runs, ${f(r.arrival_rate_per_min,2)} arrivals/min.</p>`;
- }catch(e){$('lout').innerHTML=`<span class="muted" style="grid-column:1/-1">${e.message==='404'||e.message.includes('Not')?'The live simulator needs the FastAPI server (python -m uvicorn dashboard.app:app). The experiment results above are complete.':e.message}</span>`}
-}
-['lr','ld','lp'].forEach(id=>$(id).oninput=()=>{$(id+'v').textContent=(id=='ld'?'x':'')+$(id).value});$('lgo').onclick=live;
 (async()=>{let cl=[];try{cl=await api('/api/clips',false)}catch(e){}
  const order=['pooled','supermarket_checkout_cam','supermarket_sample2'];cl.sort((a,b)=>order.indexOf(a)-order.indexOf(b));CLIP=cl.includes('supermarket_sample2')?'supermarket_sample2':cl[0]||'';
  $('clip').innerHTML=cl.map(c=>`<option value="${c}" ${c==CLIP?'selected':''}>${NICE[c]||c}</option>`).join('');
