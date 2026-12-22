@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LeadRyze Vision | Dashboard</title>
-<meta name="claude:search" content="Dashboard for a student computer vision and agent-based modelling project on supermarket checkout flow. It shows annotated checkout videos with people counts per zone, measured waiting and service times, CV accuracy against hand labels, and NetLogo validation and staffing strategy experiments with confidence intervals, plus a live, runnable copy of the NetLogo shop model where customers queue and sales reps serve them. Clean white cards with blue, orange and green charts.">
+<meta name="claude:search" content="Dashboard for a student computer vision and agent-based modelling project on supermarket checkout flow. It shows annotated checkout videos with people counts per zone, measured waiting and service times, CV accuracy against hand labels, and NetLogo staffing strategy experiments with confidence intervals, plus a live, runnable copy of the NetLogo shop model where customers queue and sales reps serve them. Clean white cards with blue, orange and green charts.">
 <style>
 :root{--ink:#191919;--mut:#666;--line:#e6e6e6;--bg:#f5f6f8;--card:#fff;--navy:#1b2f4e;--s1:#257de0;--s2:#f47230;--s3:#00b894;--range:#9cc3f0;--warn:#fff4dc;--warnb:#f2a600}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg)}
@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
 .muted{color:var(--mut)}
 </style></head><body>
 <header><h1>LeadRyze Vision</h1><p>Visual customer flow analysis (YOLO11n + ByteTrack) and agent-based sales simulation (NetLogo)</p></header>
-<nav><a href="#cv">1 Computer vision</a><a href="#cal">2 Calibration</a><a href="#val">3 Validation</a><a href="#exp">4 What-if experiments</a><a href="#model">5 NetLogo model</a><a href="#live">6 Try it</a><a href="#check">7 Checks</a><span class="sp"></span>Video <select id="clip"></select></nav>
+<nav><a href="#cv">1 Computer vision</a><a href="#cal">2 Calibration</a><a href="#exp">3 What-if experiments</a><a href="#model">4 NetLogo model</a><a href="#live">5 Try it</a><span class="sp"></span>Video <select id="clip"></select></nav>
 <main>
 <div id="demo"></div>
 
@@ -50,18 +50,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
 
 <section id="cal"><h2>2. Settings handed to the simulation</h2><p class="sub">Measured by the CV where possible; everything else is a stated assumption.</p><div id="caltab"></div></section>
 
-<section id="val"><h2>3. Validation: does the model reproduce the video?</h2>
- <p class="sub">Same staff as the video, first-come-first-served, 30 NetLogo runs. <b>Window</b>: random customers with the measured distributions, a window as long as the clip after a 10 min warm-up. <b>Replay</b>: the customers seen in the video are replayed one by one.</p>
- <div class="legend"><span><i style="background:var(--s2);border-radius:50%"></i>video (CV)</span><span><i style="background:var(--s1);border-radius:50%"></i>simulation mean</span><span><i style="background:var(--range)"></i>95% range of the 30 runs</span></div>
- <div id="valchart"></div><p class="sub" id="valnote"></p></section>
-
-<section id="exp"><h2>4. What-if: which assignment strategy works best?</h2>
+<section id="exp"><h2>3. What-if: which assignment strategy works best?</h2>
  <p class="sub">NetLogo, pooled calibration, 60 measured minutes after a 10 min warm-up, 30 runs per bar; error bars are 95% confidence intervals. Demand x1 is what the videos showed; x1.5 and x2 are what-if busy hours.</p>
  <div class="ctl"><span>Metric <select id="metric"></select></span><span>Demand <span id="dem"></span></span></div>
  <div class="legend"><span><i style="background:var(--s1)"></i>FCFS</span><span><i style="background:var(--s2)"></i>Availability</span><span><i style="background:var(--s3)"></i>Priority (lead score)</span></div>
  <div id="bars"></div><h3>Is the difference real? (paired t-test against FCFS, same seeds)</h3><div id="tests"></div></section>
 
-<section id="model"><h2>5. The NetLogo model, live</h2>
+<section id="model"><h2>4. The NetLogo model, live</h2>
  <p class="sub">This is <b>abm/vision_model.nlogo</b> running inside the dashboard: the same agents, rules, strategies and calibrated settings, re-written in JavaScript so it runs in any browser (no NetLogo or server needed). Press <b>setup</b>, then <b>go</b>. Numbers are counted only after the 10 minute warm-up, exactly like in NetLogo.</p>
  <div class="nlw">
   <div class="nlctl">
@@ -87,7 +82,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
  <div id="nbout"></div>
 </section>
 
-<section id="live"><h2>6. Try your own scenario (server)</h2>
+<section id="live"><h2>5. Try your own scenario (server)</h2>
  <p class="sub">Runs the Python mirror of the NetLogo model on the server (10 runs, 60 min each). Calibrated from the pooled video data.</p>
  <div class="ctl"><span>Sales reps <input type="range" id="lr" min="1" max="5" value="2"> <b id="lrv">2</b></span>
  <span>Demand <input type="range" id="ld" min="0.5" max="3" step="0.25" value="1"> <b id="ldv">x1</b></span>
@@ -95,7 +90,6 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 24px}
  <span>Strategy <select id="ls"><option value="fcfs">FCFS</option><option value="availability">Availability</option><option value="priority">Priority</option></select></span><button id="lgo" class="on">Run</button></div>
  <div class="kpis" id="lout"><span class="muted">Press Run.</span></div></section>
 
-<section id="check"><h2>7. Engine cross-check: NetLogo vs Python mirror</h2><p class="sub">Same settings, 30 runs each, different random number generators. Agreement = no significant difference (Welch t-test, p &ge; 0.05).</p><div id="xc"></div></section>
 </main>
 <footer>LeadRyze Vision &middot; recorded public footage, anonymous IDs, no face recognition &middot; lead score = 100 &times; interest (a rule, not machine learning) &middot; values marked "assumption" are not measured</footer>
 <div id="tip"></div>
@@ -144,19 +138,6 @@ async function showCal(){
   $('caltab').innerHTML='<table><tr><th>Setting</th><th class="n">Value</th><th>Source</th></tr>'+Object.entries(CALN).map(([n,[l,d]])=>`<tr><td>${l}</td><td class="n">${f(k[n],d)}</td><td>${c.measured_keys.includes(n)?'<span class="tag">measured by CV</span>':n=='utilisation'?'<span class="tag c">calculated</span>':'<span class="tag a">assumption</span>'}</td></tr>`).join('')+'</table><p class="sub" style="margin-top:8px">Service and exploring times are drawn from lognormal distributions with the measured mean and SD.</p>';
  }catch(e){$('caltab').textContent=e.message}
 }
-async function showVal(){
- try{const v=await api('/api/validation');const rows=[];for(const[k,list]of Object.entries(v.checks))list.forEach(c=>rows.push([k,c]));
-  const W=1040,rh=34,H=rows.length*rh+30,L=330,R=20;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
-  rows.forEach(([k,c],i)=>{const mx=Math.max(c.sim_range_95[1],c.cv??0,c.sim_mean)*1.1||1,X=x=>L+x/mx*(W-L-R-90),y=20+i*rh;
-   s+=`<text x="0" y="${y+4}" style="fill:#191919">${k==='replay'?'Replay':'Window'}: ${c.metric}</text><line x1="${L}" x2="${W-R-90}" y1="${y}" y2="${y}" stroke="#eee"/>`+
-   `<line x1="${X(c.sim_range_95[0])}" x2="${Math.max(X(c.sim_range_95[1]),X(c.sim_range_95[0])+2)}" y1="${y}" y2="${y}" stroke="#9cc3f0" stroke-width="12" stroke-linecap="round" data-tip="95% range of 30 runs: ${f(c.sim_range_95[0],2)} to ${f(c.sim_range_95[1],2)}"/>`+
-   `<circle cx="${X(c.sim_mean)}" cy="${y}" r="5" fill="#257de0" stroke="#fff" stroke-width="2" data-tip="simulation mean ${f(c.sim_mean,2)} (95% CI ${f(c.sim_ci[0],2)}-${f(c.sim_ci[1],2)})"/>`+
-   (c.cv!=null?`<rect x="${X(c.cv)-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${X(c.cv)} ${y})" fill="#f47230" stroke="#fff" stroke-width="2" data-tip="video ${f(c.cv,2)}"/>`:'')+
-   `<text x="${W-R}" y="${y+4}" text-anchor="end" class="${c.inside_range?'ok':'no'}" style="fill:${c.inside_range?'#0a7a3c':'#b42318'}">${c.inside_range?'inside':'outside'}</text>`});
-  $('valchart').innerHTML=s+'</svg>';
-  $('valnote').innerHTML=`${v.engine}, ${v.n_runs} runs, staff ${v.staff}. <b>${v.inside_range}</b> video values lie inside the simulated 95% range.`+(v.checks.replay?' The replay keeps every real customer, but the model has one shared queue for both lanes, while in the video each lane has its own line and the measured wait also includes time spent unloading the basket onto the belt. So the replay does not reproduce the measured waits (it can be shorter or longer); this structural gap is reported, not tuned away.':'');
- }catch(e){$('valchart').textContent=e.message}
-}
 const METRICS={avg_wait_s:['Average waiting time (s)',1],abandon_rate:['Share of customers who left',3],throughput_per_hr:['Customers served per hour',1],avg_queue_len:['Average queue length',2],utilisation:['Staff utilisation',2],workload_sd:['Workload imbalance between reps (SD)',3],conversion_rate:['Purchase rate (simulated)',3]};
 let EX=[],TS=[],DEM=1;
 async function showExp(){
@@ -187,14 +168,11 @@ async function live(){
  }catch(e){$('lout').innerHTML=`<span class="muted" style="grid-column:1/-1">${e.message==='404'||e.message.includes('Not')?'The live simulator needs the FastAPI server (python -m uvicorn dashboard.app:app). The experiment results above are complete.':e.message}</span>`}
 }
 ['lr','ld','lp'].forEach(id=>$(id).oninput=()=>{$(id+'v').textContent=(id=='ld'?'x':'')+$(id).value});$('lgo').onclick=live;
-async function showXC(){
- try{const x=await api('/api/crosscheck',false);$('xc').innerHTML='<table><tr><th>Strategy</th><th>Metric</th><th class="n">NetLogo</th><th class="n">Python mirror</th><th class="n">p-value</th><th>Agree</th></tr>'+x.rows.map(r=>`<tr><td>${NAMES[r.strategy]}</td><td>${r.metric.replaceAll('_',' ')}</td><td class="n">${f(r.netlogo_mean,3)}</td><td class="n">${f(r.python_mean,3)}</td><td class="n">${f(r.welch_p,2)}</td><td>${r.agree_5pct?'<span class="ok">yes</span>':'<span class="no">no</span>'}</td></tr>`).join('')+'</table>'}catch(e){$('xc').textContent=e.message}
-}
 (async()=>{let cl=[];try{cl=await api('/api/clips',false)}catch(e){}
  const order=['pooled','supermarket_checkout_cam','supermarket_sample2'];cl.sort((a,b)=>order.indexOf(a)-order.indexOf(b));CLIP=cl.includes('supermarket_sample2')?'supermarket_sample2':cl[0]||'';
  $('clip').innerHTML=cl.map(c=>`<option value="${c}" ${c==CLIP?'selected':''}>${NICE[c]||c}</option>`).join('');
- $('clip').onchange=()=>{CLIP=$('clip').value;showCV();showCal();showVal()};
- showCV();showCal();showVal();showExp();showXC()})();
+ $('clip').onchange=()=>{CLIP=$('clip').value;showCV();showCal()};
+ showCV();showCal();showExp()})();
 </script>
 <script>
 // ---------------------------------------------------------------------------------------------------------------
@@ -321,7 +299,7 @@ const NLM=(()=>{
   let h=`<table><tr><th>Metric</th><th class="n">This page, mean of 30</th><th class="n">95% CI</th>${nl?'<th class="n">NetLogo 7, mean of 30</th><th class="n">NetLogo 95% CI</th>':''}</tr>`;
   for(const[k,[l,d]]of Object.entries(NAMEK)){const v=res.map(r=>r[k]),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1)),e=2.045*sd/Math.sqrt(v.length);
    h+=`<tr><td>${l}</td><td class="n">${f(m,d)}</td><td class="n">${f(m-e,d)} to ${f(m+e,d)}</td>${nl?`<td class="n">${f(nl[k+'_mean'],d)}</td><td class="n">${f(nl[k+'_ci_lo'],d)} to ${f(nl[k+'_ci_hi'],d)}</td>`:''}</tr>`}
-  $('nbout').innerHTML=h+'</table><p class="sub" style="margin-top:8px">'+(nl?'NetLogo column: the saved what-if experiment with the same strategy, reps and demand (section 4).':base.trace?'Replay mode: the same video customers every run, only patience and purchase differ between runs.':'No saved NetLogo experiment has exactly these settings (NetLogo ran demand x1, x1.5, x2 with patience 180 s).')+'</p>'};
+  $('nbout').innerHTML=h+'</table><p class="sub" style="margin-top:8px">'+(nl?'NetLogo column: the saved what-if experiment with the same strategy, reps and demand (section 3).':base.trace?'Replay mode: the same video customers every run, only patience and purchase differ between runs.':'No saved NetLogo experiment has exactly these settings (NetLogo ran demand x1, x1.5, x2 with patience 180 s).')+'</p>'};
  (async()=>{try{CAL=await api('/api/calibration?clip=pooled',false);
    for(const c of ['supermarket_checkout_cam','supermarket_sample2']){try{TRACE[c]=await api('/api/trace?clip='+c,false)}catch(e){$('nmode').querySelector(`option[value=${c}]`).remove()}}
    if(window.VIDEO_BASE)$('ndl').href='vision_model.nlogo';if(window.self!==window.top)$('ndl').style.display='none';   // embedded viewers block downloads
